@@ -61,6 +61,6 @@ public class SignupPage extends BasePage {
     }
 
     public void submitExpectingValidation() {
-        driver.findElement(CREATE_ACCOUNT).click();
+        clickCentered(CREATE_ACCOUNT);
     }
 }
