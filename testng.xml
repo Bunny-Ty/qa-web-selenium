@@ -21,4 +21,10 @@
         </classes>
     </test>
 
+    <test name="Catalog">
+        <classes>
+            <class name="tests.CatalogTest"/>
+        </classes>
+    </test>
+
 </suite>

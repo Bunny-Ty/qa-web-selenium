@@ -1,5 +1,7 @@
 package pages;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 
@@ -11,6 +13,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.TimeoutException;
 
 import core.AdPopup;
 import core.Config;
@@ -49,11 +52,42 @@ public abstract class BasePage {
         });
     }
 
-    private void clickAndWait(By locator, ExpectedCondition<Boolean> arrived) {
-        driver.findElement(locator).click();
-        wait.until(ExpectedConditions.or(arrived, ExpectedConditions.urlContains("#google_vignette")));
-        AdPopup.dismissIfPresent(driver);
-        wait.until(arrived);
+    protected void clickAndWait(By locator, ExpectedCondition<Boolean> arrived) {
+        clickCentered(locator);
+        try {
+            wait.until(ExpectedConditions.or(arrived, ExpectedConditions.urlContains("#google_vignette")));
+            AdPopup.dismissIfPresent(driver);
+            wait.until(arrived);
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Navigation did not finish. Locator=" + locator
+                    + ", URL=" + driver.getCurrentUrl()
+                    + ", title=" + driver.getTitle()
+                    + ", visibleIframes=" + visibleIframes() + ", siteBusy=" + siteBusy(), e);
+        }
+    }
+
+    protected boolean siteBusy() {
+        try {
+            return driver.findElement(By.tagName("body")).getText().contains("heavy load");
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private int visibleIframes() {
+        try {
+            return (int) driver.findElements(By.tagName("iframe")).stream()
+                    .filter(WebElement::isDisplayed).count();
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    protected void clickCentered(By locator) {
+        WebElement element = driver.findElement(locator);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
+        element.click();
     }
 
     protected void type(By locator, String text) {
@@ -75,5 +109,10 @@ public abstract class BasePage {
 
     public String currentUrl() {
         return driver.getCurrentUrl();
+    }
+
+    public String cleanUrl() {
+        return URLDecoder.decode(driver.getCurrentUrl().replace("#google_vignette", ""),
+                StandardCharsets.UTF_8);
     }
 }

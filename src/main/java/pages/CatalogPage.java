@@ -1,0 +1,139 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
+
+import core.AdPopup;
+import core.Config;
+
+public class CatalogPage extends BasePage {
+
+    private static final By CARD_LINKS = By.cssSelector("a[href^='/product_details/']");
+    private static final By BRAND_NUMBERS = By.cssSelector(".brands-name a span.pull-right");
+    private static final By BREADCRUMB_ACTIVE = By.cssSelector(".breadcrumb li.active");
+    private static final By BREADCRUMB_LINKS = By.cssSelector(".breadcrumb li a");
+    private static final By LOAD_MORE = By.xpath("//*[self::a or self::button]"
+            + "[contains(translate(normalize-space(.),'LOADMORE','loadmore'),'load more')]");
+    private static final By PAGE_NUMBERS = By.cssSelector(".pagination");
+
+    public CatalogPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public CatalogPage open() {
+        return openPath("products");
+    }
+
+    public CatalogPage openPath(String path) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            driver.get(Config.baseUrl() + path);
+            AdPopup.dismissIfPresent(driver);
+            try {
+                wait.until(ExpectedConditions.presenceOfElementLocated(CARD_LINKS));
+                return this;
+            } catch (TimeoutException e) {
+                if (!siteBusy() || attempt == 3) {
+                    throw new IllegalStateException("Product list did not load. URL="
+                            + driver.getCurrentUrl() + ", attempt=" + attempt
+                            + ", siteBusy=" + siteBusy(), e);
+                }
+            }
+        }
+        return this;
+    }
+
+    public int cardCount() {
+        return driver.findElements(CARD_LINKS).size();
+    }
+
+    public int sumOfBrandNumbers() {
+        return driver.findElements(BRAND_NUMBERS).stream().mapToInt(e -> number(e.getText())).sum();
+    }
+
+    public int brandNumber(String brand) {
+        return number(driver.findElement(brandLink(brand)).findElement(By.cssSelector("span.pull-right")).getText());
+    }
+
+    public CatalogPage openBrand(String brand) {
+        WebElement old = driver.findElement(CARD_LINKS);
+        clickAndWait(brandLink(brand), d -> cleanUrl().endsWith("/brand_products/" + brand));
+        return awaitNewPage(old);
+    }
+
+    public CatalogPage openCategory(String group, int id) {
+        By subCategory = By.cssSelector("a[href='/category_products/" + id + "']");
+        WebElement old = driver.findElement(CARD_LINKS);
+        clickCentered(By.cssSelector("a[href='#" + group + "']"));
+        AdPopup.dismissIfPresent(driver);
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(subCategory));
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Category group " + group + " did not open. URL="
+                    + driver.getCurrentUrl() + ", panelClass="
+                    + driver.findElement(By.id(group)).getDomAttribute("class")
+                    + ", readyState="
+                    + ((JavascriptExecutor) driver).executeScript("return document.readyState"), e);
+        }
+        clickAndWaitForUrl(subCategory, "/category_products/" + id);
+        return awaitNewPage(old);
+    }
+
+    public CatalogPage clickBreadcrumbProducts() {
+        WebElement old = driver.findElement(CARD_LINKS);
+        clickAndWaitForUrl(BREADCRUMB_LINKS, "/products");
+        return awaitNewPage(old);
+    }
+
+    public String breadcrumbActive() {
+        return driver.findElement(BREADCRUMB_ACTIVE).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public int breadcrumbLinkCount() {
+        return driver.findElements(BREADCRUMB_LINKS).size();
+    }
+
+    public boolean hasLoadMoreButton() {
+        return !driver.findElements(LOAD_MORE).isEmpty();
+    }
+
+    public boolean hasPageNumbers() {
+        return !driver.findElements(PAGE_NUMBERS).isEmpty();
+    }
+
+    public String cardName(int id) {
+        return card(id).findElement(By.cssSelector(".productinfo p")).getText().trim();
+    }
+
+    public String cardPrice(int id) {
+        return card(id).findElement(By.cssSelector(".productinfo h2")).getText().trim();
+    }
+
+    public ProductDetailsPage viewProduct(int id) {
+        clickAndWaitForUrl(By.cssSelector(".choose a[href='/product_details/" + id + "']"),
+                "/product_details/" + id);
+        return new ProductDetailsPage(driver).waitUntilOpen();
+    }
+
+    private CatalogPage awaitNewPage(WebElement oldElement) {
+        wait.until(ExpectedConditions.stalenessOf(oldElement));
+        wait.until(ExpectedConditions.presenceOfElementLocated(CARD_LINKS));
+        return this;
+    }
+
+    private WebElement card(int id) {
+        return driver.findElement(By.xpath("//a[@href='/product_details/" + id
+                + "']/ancestor::div[contains(@class,'product-image-wrapper')]"));
+    }
+
+    private static By brandLink(String brand) {
+        return By.cssSelector(".brands-name a[href='/brand_products/" + brand + "']");
+    }
+
+    private static int number(String text) {
+        return Integer.parseInt(text.replaceAll("\\D", ""));
+    }
+}
