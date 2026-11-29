@@ -5,7 +5,7 @@
 | Application under test | Automation Exercise (https://automationexercise.com) |
 | Features | FT-02 - Product listing, category and brand filtering; FT-04 - Product details and product review |
 | Related work items | PROJECT-23 (test plan and exploration), PROJECT-24 (test cases) |
-| Last updated | 2026-11-26 |
+| Last updated | 2026-11-29 |
 
 ## Notes
 
@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | Blue Top | Rs. 500 | Women > Tops | Polo | `/product_details/1` |
 | Blue Cotton Indie Mickey | Rs. 1530 | Kids > Dress | Biba | `/product_details/21` |
-| Rose Pink Embroidered Maxi | Rs. 2300 | Kids > Dress | Madame | `/product_details/38` |
+| Rose Pink Embroidered Maxi | Rs. 2300 | Women > Dress | Madame | `/product_details/38` |
 
 | Category (sub-category) | Page | Products seen |
 |---|---|---|
