@@ -63,6 +63,35 @@ public class ProductDetailsPage extends BasePage {
         AdPopup.dismissIfPresent(driver);
     }
 
+    public void setQuantity(String quantity) {
+        type(By.id("quantity"), quantity);
+    }
+
+    public ProductDetailsPage addToCart() {
+        clickCentered(By.cssSelector("button.cart"));
+        AdPopup.dismissIfPresent(driver);
+        return this;
+    }
+
+    public String awaitAddedPopup() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
+        return driver.findElement(By.id("cartModal")).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public boolean isAddedPopupShown() {
+        return driver.findElement(By.cssSelector("#cartModal .modal-title")).isDisplayed();
+    }
+
+    public void continueShopping() {
+        clickCentered(By.xpath("//*[@id='cartModal']//*[normalize-space(text())='Continue Shopping']"));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("cartModal")));
+    }
+
+    public CartPage viewCartFromPopup() {
+        clickAndWaitForUrl(By.cssSelector("#cartModal a[href='/view_cart']"), "/view_cart");
+        return new CartPage(driver).waitUntilLoaded();
+    }
+
     public String focusedFieldId() {
         return (String) ((JavascriptExecutor) driver).executeScript("return document.activeElement.id");
     }

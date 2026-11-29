@@ -33,4 +33,10 @@
         </classes>
     </test>
 
+    <test name="Cart">
+        <classes>
+            <class name="tests.CartTest"/>
+        </classes>
+    </test>
+
 </suite>
