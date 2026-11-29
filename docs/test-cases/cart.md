@@ -5,7 +5,7 @@
 | Application under test | Automation Exercise (https://automationexercise.com) |
 | Feature | FT-05 - Shopping cart |
 | Related work items | PROJECT-23 (test plan and exploration), PROJECT-24 (test cases) |
-| Last updated | 2026-11-26 |
+| Last updated | 2026-11-29 |
 
 ## Notes
 
@@ -35,7 +35,7 @@
 | TC-CART-003 | Several products in the cart show the right total for each row | Positive | High | Yes | The cart is empty | 1. Add `Blue Top` with the quantity `2`.<br>2. Add `Blue Cotton Indie Mickey` with the quantity `1`.<br>3. Add `Rose Pink Embroidered Maxi` with the quantity `3`.<br>4. Open `/view_cart`. | The cart has three rows, one for each product. In each row the total equals the price times the quantity (Rs. 1000, Rs. 1530 and Rs. 6900). | FT-05 |
 | TC-CART-004 | The cart has no row with the overall total | Observation | Low | No | The cart has two or three products (see TC-CART-003) | 1. Open `/view_cart`.<br>2. Look below the last product row. | There is a total for each row but no line with the total of the whole cart. No requirement is available to confirm whether this is intended. | FT-05 |
 | TC-CART-005 | The quantity cannot be changed in the cart | Observation | Low | No | The cart has at least one product | 1. Open `/view_cart`.<br>2. Click the quantity of a product. | The quantity cannot be edited and nothing changes. No requirement is available to confirm whether this is intended. | FT-05 |
-| TC-CART-006 | The product image and name in the cart open the product details | Positive | Low | Yes | The cart has `Blue Top` | 1. Open `/view_cart`.<br>2. Click the **Item** area of the `Blue Top` row.<br>3. Go back to the cart and click the **Description** area of the same row. | Each click opens the details page of `Blue Top`. | FT-05 |
+| TC-CART-006 | The product image and name in the cart open the product details | Positive | Low | No (Defect candidate) | The cart has `Blue Top` | 1. Open `/view_cart`.<br>2. Click the **Item** area of the `Blue Top` row.<br>3. Go back to the cart and click the **Description** area of the same row. | **Expected:** each click opens the details page of `Blue Top`.<br>**Observed:** the name opens the details page. The image does not open any page and the URL stays `/view_cart` (the link of the image has an empty `href`). The image click opened the details page when the case was written (2026-11-26), so the site may have changed. | FT-05 |
 | TC-CART-007 | Remove one product from the cart | Positive | High | Yes | The cart has two products (see TC-CART-003) | 1. Open `/view_cart`.<br>2. Click the **x** button of one product row. | The row disappears and the other row stays. No message or confirmation is displayed. | FT-05 |
 | TC-CART-008 | Removing the last product shows the empty cart message | Positive | Medium | Yes | The cart has one product | 1. Open `/view_cart`.<br>2. Click the **x** button of the only row. | The message `Cart is empty! Click here to buy products.` is displayed. | FT-05 |
 | TC-CART-009 | The cart is kept after the page is reloaded | Positive | Medium | Yes | The cart has at least one product | 1. Open `/view_cart` and note the rows.<br>2. Reload the page. | The same rows, quantities and totals are displayed. An empty cart still shows the empty cart message after a reload. | FT-05 |
