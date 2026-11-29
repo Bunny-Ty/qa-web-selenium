@@ -1,15 +1,27 @@
 package pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import core.AdPopup;
+import core.Config;
 
 public class ProductDetailsPage extends BasePage {
 
     private static final By INFO = By.cssSelector(".product-information");
+    private static final By ALERT = By.cssSelector("div.alert-success span");
+    private static final By SUBMIT = By.id("button-review");
 
     public ProductDetailsPage(WebDriver driver) {
         super(driver);
+    }
+
+    public ProductDetailsPage open(int id) {
+        driver.get(Config.baseUrl() + "product_details/" + id);
+        AdPopup.dismissIfPresent(driver);
+        return waitUntilOpen();
     }
 
     public ProductDetailsPage waitUntilOpen() {
@@ -23,5 +35,56 @@ public class ProductDetailsPage extends BasePage {
 
     public String price() {
         return driver.findElement(By.cssSelector(".product-information span > span")).getText().trim();
+    }
+
+    public String infoLine(String label) {
+        return driver.findElement(By.xpath("//div[contains(@class,'product-information')]//p[contains(.,'"
+                + label + "')]")).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public boolean hasQuantityField() {
+        return !driver.findElements(By.id("quantity")).isEmpty()
+                && driver.findElement(By.id("quantity")).isDisplayed();
+    }
+
+    public boolean hasAddToCartButton() {
+        return !driver.findElements(By.cssSelector("button.cart")).isEmpty()
+                && driver.findElement(By.cssSelector("button.cart")).isDisplayed();
+    }
+
+    public void fillReview(String name, String email, String text) {
+        type(By.id("name"), name);
+        type(By.id("email"), email);
+        type(By.id("review"), text);
+    }
+
+    public void submitReview() {
+        clickCentered(SUBMIT);
+        AdPopup.dismissIfPresent(driver);
+    }
+
+    public String focusedFieldId() {
+        return (String) ((JavascriptExecutor) driver).executeScript("return document.activeElement.id");
+    }
+
+    public String fieldMessage(String id) {
+        return driver.findElement(By.id(id)).getDomProperty("validationMessage");
+    }
+
+    public String fieldValue(String id) {
+        return driver.findElement(By.id(id)).getDomProperty("value");
+    }
+
+    public boolean thanksShown() {
+        return driver.findElement(ALERT).isDisplayed();
+    }
+
+    public String awaitThanks() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(ALERT));
+        return driver.findElement(ALERT).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public void awaitThanksGone() {
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(ALERT));
     }
 }

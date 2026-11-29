@@ -27,4 +27,10 @@
         </classes>
     </test>
 
+    <test name="ProductDetails">
+        <classes>
+            <class name="tests.ProductDetailsTest"/>
+        </classes>
+    </test>
+
 </suite>
