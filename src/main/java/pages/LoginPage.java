@@ -24,9 +24,21 @@ public class LoginPage extends BasePage {
     }
 
     public LoginPage open() {
-        driver.get(Config.baseUrl() + "login");
-        AdPopup.dismissIfPresent(driver);
-        return waitUntilLoaded();
+        String url = Config.baseUrl() + "login";
+        for (int attempt = 1; ; attempt++) {
+            driver.get(url);
+            AdPopup.dismissIfPresent(driver);
+            try {
+                wait.until(ExpectedConditions.visibilityOfElementLocated(SIGNUP_BUTTON));
+                return this;
+            } catch (TimeoutException e) {
+                if (!siteBusy() || attempt == 3) {
+                    throw new IllegalStateException("Login page did not load. URL=" + driver.getCurrentUrl()
+                            + ", title=" + driver.getTitle() + ", attempt=" + attempt
+                            + ", siteBusy=" + siteBusy(), e);
+                }
+            }
+        }
     }
 
     public LoginPage waitUntilLoaded() {
