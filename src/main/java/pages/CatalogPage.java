@@ -6,6 +6,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.interactions.Actions;
 
 import core.AdPopup;
 import core.Config;
@@ -116,6 +117,16 @@ public class CatalogPage extends BasePage {
         clickAndWaitForUrl(By.cssSelector(".choose a[href='/product_details/" + id + "']"),
                 "/product_details/" + id);
         return new ProductDetailsPage(driver).waitUntilOpen();
+    }
+
+    public CatalogPage addToCartFromCard(int id) {
+        WebElement card = card(id);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", card);
+        new Actions(driver).moveToElement(card).perform();
+        card.findElement(By.cssSelector(".overlay-content a.add-to-cart")).click();
+        AdPopup.dismissIfPresent(driver);
+        return this;
     }
 
     private CatalogPage awaitNewPage(WebElement oldElement) {

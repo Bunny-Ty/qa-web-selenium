@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.TimeoutException;
 
 import core.AdPopup;
 import core.Config;
@@ -19,9 +20,20 @@ public class ProductDetailsPage extends BasePage {
     }
 
     public ProductDetailsPage open(int id) {
-        driver.get(Config.baseUrl() + "product_details/" + id);
-        AdPopup.dismissIfPresent(driver);
-        return waitUntilOpen();
+        String url = Config.baseUrl() + "product_details/" + id;
+        for (int attempt = 1; ; attempt++) {
+            driver.get(url);
+            AdPopup.dismissIfPresent(driver);
+            try {
+                return waitUntilOpen();
+            } catch (TimeoutException e) {
+                if (!siteBusy() || attempt == 3) {
+                    throw new IllegalStateException("Product details did not load. URL=" + driver.getCurrentUrl()
+                            + ", title=" + driver.getTitle() + ", attempt=" + attempt
+                            + ", siteBusy=" + siteBusy(), e);
+                }
+            }
+        }
     }
 
     public ProductDetailsPage waitUntilOpen() {
@@ -71,11 +83,6 @@ public class ProductDetailsPage extends BasePage {
         clickCentered(By.cssSelector("button.cart"));
         AdPopup.dismissIfPresent(driver);
         return this;
-    }
-
-    public String awaitAddedPopup() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
-        return driver.findElement(By.id("cartModal")).getText().replaceAll("\\s+", " ").trim();
     }
 
     public boolean isAddedPopupShown() {

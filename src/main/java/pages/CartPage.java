@@ -7,6 +7,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.TimeoutException;
 
 import core.AdPopup;
 import core.Config;
@@ -34,9 +35,14 @@ public class CartPage extends BasePage {
     }
 
     public CartPage waitUntilLoaded() {
-        wait.until(ExpectedConditions.or(
-                ExpectedConditions.visibilityOfElementLocated(TABLE),
-                ExpectedConditions.visibilityOfElementLocated(EMPTY)));
+        try {
+            wait.until(ExpectedConditions.or(
+                    ExpectedConditions.visibilityOfElementLocated(TABLE),
+                    ExpectedConditions.visibilityOfElementLocated(EMPTY)));
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Cart page did not load. URL=" + driver.getCurrentUrl()
+                    + ", title=" + driver.getTitle() + ", siteBusy=" + siteBusy(), e);
+        }
         return this;
     }
 
@@ -68,6 +74,28 @@ public class CartPage extends BasePage {
 
     public static int amount(String text) {
         return Integer.parseInt(text.replaceAll("\\D", ""));
+    }
+
+    public boolean hasRow(int id) {
+        return !driver.findElements(By.id("product-" + id)).isEmpty();
+    }
+
+    public void remove(int id) {
+        clickCentered(By.cssSelector("tr#product-" + id + " a.cart_quantity_delete"));
+        AdPopup.dismissIfPresent(driver);
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("product-" + id)));
+    }
+
+    public String emptyMessage() {
+        return driver.findElement(EMPTY).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public void clickHereInEmptyMessage() {
+        clickAndWaitForUrl(By.cssSelector("#empty_cart a[href='/products']"), "/products");
+    }
+
+    public boolean isHereLinkShown() {
+        return driver.findElement(By.cssSelector("#empty_cart a[href='/products']")).isDisplayed();
     }
 
     private String cell(int id, String cssClass) {

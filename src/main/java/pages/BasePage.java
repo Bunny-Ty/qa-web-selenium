@@ -14,6 +14,7 @@ import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.ElementClickInterceptedException;
 
 import core.AdPopup;
 import core.Config;
@@ -83,11 +84,42 @@ public abstract class BasePage {
         }
     }
 
+    public String awaitAddedPopup() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
+        return driver.findElement(By.id("cartModal")).getText().replaceAll("\\s+", " ").trim();
+    }
+
     protected void clickCentered(By locator) {
         WebElement element = driver.findElement(locator);
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
-        element.click();
+        try {
+            element.click();
+        } catch (ElementClickInterceptedException e) {
+            throw new IllegalStateException("Click intercepted. Locator=" + locator
+                    + ", blocker=" + describeBlocker(element), e);
+        }
+    }
+
+    private String describeBlocker(WebElement element) {
+        try {
+            Object r = ((JavascriptExecutor) driver).executeScript(
+                    "var b=arguments[0].getBoundingClientRect();"
+                            + "var x=b.left+b.width/2,y=b.top+b.height/2;"
+                            + "var e=document.elementFromPoint(x,y);"
+                            + "if(!e)return 'none at '+Math.round(x)+','+Math.round(y);"
+                            + "var r=e.getBoundingClientRect();"
+                            + "var p=e.parentElement;"
+                            + "return e.tagName+' id='+e.id+' class='+e.className"
+                            + "+' size='+Math.round(r.width)+'x'+Math.round(r.height)"
+                            + "+' pos='+Math.round(r.left)+','+Math.round(r.top)"
+                            + "+' text='+(e.innerText||'').substring(0,60).replace(/\\s+/g,' ')"
+                            + "+' parent='+(p?p.tagName+'#'+p.id+'.'+p.className:'')"
+                            + "+' point='+Math.round(x)+','+Math.round(y);", element);
+            return String.valueOf(r);
+        } catch (RuntimeException ex) {
+            return "unknown: " + ex.getClass().getSimpleName();
+        }
     }
 
     protected void type(By locator, String text) {

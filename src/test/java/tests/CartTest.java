@@ -7,6 +7,8 @@ import org.testng.annotations.Test;
 import core.CatalogData;
 import pages.CartPage;
 import pages.ProductDetailsPage;
+import pages.CatalogPage;
+import pages.HomePage;
 
 public class CartTest extends BaseTest {
 
@@ -113,5 +115,62 @@ public class CartTest extends BaseTest {
         Assert.assertEquals(cart.rowCount(), 1);
         Assert.assertEquals(cart.quantity(id), quantity);
         Assert.assertEquals(cart.total(id), total);
+    }
+
+    @DataProvider(name = "listPages")
+    public Object[][] listPages() {
+        return new Object[][] {{"products"}, {"brand_products/Polo"}, {"category_products/2"}};
+    }
+
+    @Test(dataProvider = "listPages",
+            description = "TC-PROD-007: Add to cart from a product list shows the confirmation popup")
+    public void addToCartFromListShowsPopup(String path) {
+        int id = CatalogData.BLUE_TOP_ID;
+        CatalogPage page = new CatalogPage(driver).openPath(path);
+        page.addToCartFromCard(id);
+        String popup = page.awaitAddedPopup();
+        Assert.assertTrue(popup.contains("Added!") && popup.contains("Your product has been added to cart.")
+                && popup.contains("View Cart") && popup.contains("Continue Shopping"), "Popup: " + popup);
+        Assert.assertTrue(new CartPage(driver).open().hasRow(id), "The product should be in the cart");
+    }
+
+    @Test(description = "TC-PROD-008: Add to cart from Recommended items on the home page")
+    public void addToCartFromRecommendedItems() {
+        HomePage home = new HomePage(driver).open();
+        int id = home.addRecommendedToCart();
+        String popup = home.awaitAddedPopup();
+        Assert.assertTrue(popup.contains("Added!") && popup.contains("Your product has been added to cart.")
+                && popup.contains("View Cart") && popup.contains("Continue Shopping"), "Popup: " + popup);
+        Assert.assertTrue(new CartPage(driver).open().hasRow(id), "Product " + id + " should be in the cart");
+    }
+
+    @Test(description = "TC-CART-001: An empty cart shows a message and a link to the products")
+    public void emptyCartShowsMessageAndLink() {
+        CartPage cart = new CartPage(driver).open();
+        Assert.assertTrue(cart.emptyMessage().contains("Cart is empty! Click here to buy products."),
+                "Message: " + cart.emptyMessage());
+        Assert.assertTrue(cart.isHereLinkShown(), "The word here should be a link");
+        cart.clickHereInEmptyMessage();
+        Assert.assertEquals(cart.cleanUrl(), core.Config.baseUrl() + "products");
+    }
+
+    @Test(description = "TC-CART-007: Remove one product from the cart")
+    public void removeOneProduct() {
+        addProduct(1, "1");
+        addProduct(21, "1");
+        CartPage cart = new CartPage(driver).open();
+        Assert.assertEquals(cart.rowCount(), 2);
+        cart.remove(1);
+        Assert.assertFalse(cart.hasRow(1), "The removed row should be gone");
+        Assert.assertTrue(cart.hasRow(21), "The other row should stay");
+    }
+
+    @Test(description = "TC-CART-008: Removing the last product shows the empty cart message")
+    public void removingLastProductShowsEmptyMessage() {
+        addProduct(1, "1");
+        CartPage cart = new CartPage(driver).open();
+        cart.remove(1);
+        Assert.assertTrue(cart.emptyMessage().contains("Cart is empty! Click here to buy products."),
+                "Message: " + cart.emptyMessage());
     }
 }

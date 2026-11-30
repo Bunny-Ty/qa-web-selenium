@@ -3,6 +3,10 @@ package pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedCondition;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import core.AdPopup;
 
 import core.Config;
 
@@ -61,6 +65,18 @@ public class HomePage extends BasePage {
     public LoginPage logout() {
         clickAndWaitForUrl(LOGOUT_LINK, "/login");
         return new LoginPage(driver).waitUntilLoaded();
+    }
+
+    public int addRecommendedToCart() {
+        AdPopup.dismissIfPresent(driver);
+        By locator = By.cssSelector("#recommended-item-carousel .item.active a.add-to-cart");
+        WebElement button = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        int id = Integer.parseInt(button.getDomAttribute("data-product-id"));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", button);
+        button.click();
+        AdPopup.dismissIfPresent(driver);
+        return id;
     }
 
     private void waitForHeader() {
