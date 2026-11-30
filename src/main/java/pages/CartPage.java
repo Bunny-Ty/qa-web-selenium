@@ -98,6 +98,35 @@ public class CartPage extends BasePage {
         return driver.findElement(By.cssSelector("#empty_cart a[href='/products']")).isDisplayed();
     }
 
+    public void proceedToCheckout() {
+        clickCentered(By.cssSelector("a.check_out"));
+        AdPopup.dismissIfPresent(driver);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("#checkoutModal .modal-title")));
+    }
+
+    public boolean isCheckoutPopupShown() {
+        return !driver.findElements(By.id("checkoutModal")).isEmpty()
+                && driver.findElement(By.id("checkoutModal")).isDisplayed();
+    }
+
+    public String checkoutPopupTitle() {
+        return driver.findElement(By.cssSelector("#checkoutModal .modal-title")).getText().trim();
+    }
+
+    public String checkoutPopupText() {
+        return driver.findElement(By.id("checkoutModal")).getText().replaceAll("\\s+", " ").trim();
+    }
+
+    public void clickRegisterLoginInPopup() {
+        clickAndWaitForUrl(By.cssSelector("#checkoutModal a[href='/login']"), "/login");
+    }
+
+    public void clickContinueOnCart() {
+        clickCentered(By.cssSelector("#checkoutModal .close-checkout-modal"));
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("checkoutModal")));
+    }
+
     private String cell(int id, String cssClass) {
         return driver.findElement(By.cssSelector("tr#product-" + id + " td." + cssClass))
                 .getText().replaceAll("\\s+", " ").trim();

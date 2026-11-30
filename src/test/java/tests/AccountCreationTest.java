@@ -9,6 +9,9 @@ import pages.AccountPage;
 import pages.HomePage;
 import pages.LoginPage;
 import pages.SignupPage;
+import core.CatalogData;
+import pages.CartPage;
+import pages.ProductDetailsPage;
 
 public class AccountCreationTest extends AccountBaseTest {
 
@@ -45,5 +48,21 @@ public class AccountCreationTest extends AccountBaseTest {
         Assert.assertTrue(home.isLoggedIn(), "Delete Account should be shown in the header");
         Assert.assertTrue(home.loggedInText().contains(TestData.NAME),
                 "Logged in text should contain the name, but is: " + home.loggedInText());
+    }
+
+    @Test(description = "TC-REG-012: Products added before registration stay in the cart "
+            + "when registering from the checkout prompt")
+    public void cartIsKeptWhenRegisteringFromCheckoutPrompt() {
+        int id = CatalogData.BLUE_TOP_ID;
+        ProductDetailsPage product = new ProductDetailsPage(driver).open(id);
+        product.setQuantity("1");
+        product.addToCart();
+        product.awaitAddedPopup();
+        CartPage cart = new CartPage(driver).open();
+        cart.proceedToCheckout();
+        cart.clickRegisterLoginInPopup();
+        registerNewAccountFromOpenLoginPage().continueToHome();
+        Assert.assertTrue(new CartPage(driver).open().hasRow(id),
+                "Product " + id + " added before registration should be in the cart");
     }
 }

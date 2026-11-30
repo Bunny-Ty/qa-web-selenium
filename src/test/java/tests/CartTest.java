@@ -173,4 +173,38 @@ public class CartTest extends BaseTest {
         Assert.assertTrue(cart.emptyMessage().contains("Cart is empty! Click here to buy products."),
                 "Message: " + cart.emptyMessage());
     }
+
+    private CartPage openCartWithOneProduct() {
+        addProduct(1, "1");
+        return new CartPage(driver).open();
+    }
+
+    @Test(description = "TC-CART-011: Proceed To Checkout while logged out shows a login prompt")
+    public void checkoutWhileLoggedOutShowsLoginPrompt() {
+        CartPage cart = openCartWithOneProduct();
+        cart.proceedToCheckout();
+        Assert.assertTrue(cart.isCheckoutPopupShown(), "The Checkout popup should be shown");
+        Assert.assertEquals(cart.checkoutPopupTitle(), "Checkout");
+        String text = cart.checkoutPopupText();
+        Assert.assertTrue(text.contains("Register / Login account to proceed on checkout."), "Popup: " + text);
+        Assert.assertTrue(text.contains("Continue On Cart"), "Popup: " + text);
+    }
+
+    @Test(description = "TC-CART-012: The Register / Login link in the prompt opens the login page")
+    public void registerLoginLinkInPromptOpensLoginPage() {
+        CartPage cart = openCartWithOneProduct();
+        cart.proceedToCheckout();
+        cart.clickRegisterLoginInPopup();
+        Assert.assertEquals(cart.cleanUrl(), core.Config.baseUrl() + "login");
+    }
+
+    @Test(description = "TC-CART-013: Continue On Cart closes the prompt and stays on the cart")
+    public void continueOnCartClosesPrompt() {
+        CartPage cart = openCartWithOneProduct();
+        cart.proceedToCheckout();
+        cart.clickContinueOnCart();
+        Assert.assertFalse(cart.isCheckoutPopupShown(), "The popup should be closed");
+        Assert.assertTrue(cart.cleanUrl().endsWith("/view_cart"), "Unexpected URL: " + cart.cleanUrl());
+        Assert.assertEquals(cart.rowCount(), 1, "The cart should keep its product");
+    }
 }

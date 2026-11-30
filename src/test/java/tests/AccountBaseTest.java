@@ -48,6 +48,14 @@ public abstract class AccountBaseTest extends BaseTest {
         return form.submit();
     }
 
+    protected AccountPage registerNewAccountFromOpenLoginPage() {
+        SignupPage form = new LoginPage(driver).waitUntilLoaded()
+                .signUp(TestData.NAME, email)
+                .fillValidAccount(password);
+        accountExists = true;
+        return form.submit();
+    }
+
     protected void markAccountDeleted() {
         accountExists = false;
     }

@@ -8,6 +8,9 @@ import core.Config;
 import core.TestData;
 import pages.HomePage;
 import pages.LoginPage;
+import core.CatalogData;
+import pages.CartPage;
+import pages.ProductDetailsPage;
 
 public class LoginTest extends AccountBaseTest {
 
@@ -80,5 +83,18 @@ public class LoginTest extends AccountBaseTest {
         Assert.assertTrue(header.isLoginLinkShown(), "Signup / Login should be shown in the header");
         Assert.assertFalse(header.isLogoutShown(), "Logout should not be shown");
         Assert.assertFalse(header.isLoggedInTextShown(), "Logged in as should not be shown");
+    }
+
+    @Test(description = "TC-LOGIN-006: Products added before login stay in the cart after login")
+    public void productsAddedBeforeLoginStayInCart() {
+        registerAndLogout();
+        int id = CatalogData.BLUE_TOP_ID;
+        ProductDetailsPage product = new ProductDetailsPage(driver).open(id);
+        product.setQuantity("1");
+        product.addToCart();
+        product.awaitAddedPopup();
+        new LoginPage(driver).open().login(email, password);
+        Assert.assertTrue(new CartPage(driver).open().hasRow(id),
+                "Product " + id + " added before login should be in the cart");
     }
 }
