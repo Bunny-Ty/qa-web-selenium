@@ -94,6 +94,7 @@ public abstract class BasePage {
             WebElement element = driver.findElement(locator);
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
+                awaitNotCovered(element);
             try {
                 element.click();
                 return;
@@ -104,6 +105,19 @@ public abstract class BasePage {
                 }
                 AdPopup.dismissIfPresent(driver);
             }
+        }
+    }
+
+    private void awaitNotCovered(WebElement element) {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(5))
+                    .pollingEvery(Duration.ofMillis(200))
+                    .until(d -> Boolean.TRUE.equals(((JavascriptExecutor) d).executeScript(
+                            "var t=arguments[0],b=t.getBoundingClientRect();"
+                                    + "var e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);"
+                                    + "return !!e && (e===t || t.contains(e));", element)));
+        } catch (TimeoutException e) {
+            // Still covered after 5 s: click anyway so the existing diagnostics report the blocker.
         }
     }
 
