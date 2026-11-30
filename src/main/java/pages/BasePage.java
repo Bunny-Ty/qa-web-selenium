@@ -90,14 +90,20 @@ public abstract class BasePage {
     }
 
     protected void clickCentered(By locator) {
-        WebElement element = driver.findElement(locator);
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
-        try {
-            element.click();
-        } catch (ElementClickInterceptedException e) {
-            throw new IllegalStateException("Click intercepted. Locator=" + locator
-                    + ", blocker=" + describeBlocker(element), e);
+        for (int attempt = 1; ; attempt++) {
+            WebElement element = driver.findElement(locator);
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
+            try {
+                element.click();
+                return;
+            } catch (ElementClickInterceptedException e) {
+                if (attempt == 3) {
+                    throw new IllegalStateException("Click intercepted. Locator=" + locator
+                            + ", attempt=" + attempt + ", blocker=" + describeBlocker(element), e);
+                }
+                AdPopup.dismissIfPresent(driver);
+            }
         }
     }
 
