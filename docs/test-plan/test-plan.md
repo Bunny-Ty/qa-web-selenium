@@ -6,7 +6,7 @@
 | Story | PROJECT-23 |
 | Application under test | https://automationexercise.com |
 | Status | Draft |
-| Last updated | 2026-11-25 |
+| Last updated | 2026-11-30 |
 
 ## 1. Introduction
 
@@ -181,7 +181,7 @@ Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexer
 | OBS-02 | FT-02 | Page title casing and spacing are inconsistent (for example `WOMEN - DRESS PRODUCTS` against `Women - Tops Products`, and a double space after `-`). Not known whether this comes from CSS or from the text itself. |
 | OBS-03 | FT-01 | One card in Recommended items shows `Rs. 1000` in place of the product name; the page source has the correct name. The source of the change is unknown (web script, ads or browser extension). |
 | OBS-04 | FT-04 | The Quantity field accepts `e` but not `abc`; Add to cart with `e` adds nothing to the cart. |
-| OBS-05 | FT-04 | A submitted review shows `Thank you for your review.` for about 5 seconds, the form is cleared, and the review is not displayed on the page. |
+| OBS-05 | FT-04 | A submitted review shows `Thank you for your review.` for about 2 seconds, the form is cleared, and the review is not displayed on the page. |
 | OBS-06 | FT-05 | The cart has no total row and the quantity cannot be edited in the cart. |
 | OBS-07 | FT-06 | No limit on password length (1 and 100 characters both accepted). |
 | OBS-08 | FT-07 | Wrong password and unknown email show the same message. A logged-in user opening `/login` is sent to the home page. Login with an uppercase email is rejected. |
