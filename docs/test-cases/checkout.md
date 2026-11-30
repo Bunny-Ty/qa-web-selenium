@@ -5,7 +5,7 @@
 | Application under test | Automation Exercise (https://automationexercise.com) |
 | Feature | FT-08 - Checkout and payment |
 | Related work items | PROJECT-23 (test plan and exploration), PROJECT-24 (test cases) |
-| Last updated | 2026-11-26 |
+| Last updated | 2026-11-30 |
 
 ## Notes
 
@@ -14,7 +14,7 @@
 - **Auto** shows whether the case is a candidate for Selenium automation.
 - Only fake card data is used. Real card numbers are never used.
 - Messages for empty required fields are browser validation bubbles, not messages of the website. The tests check that a bubble appears on the right field and that the form is not submitted, not the text.
-- Credentials are never stored in this repository. `<TEST_EMAIL>` and `<TEST_PASSWORD>` come from the local configuration (GitHub Secrets in CI). The account was registered with the "Valid account data" of `registration.md`.
+- Credentials are never stored in this repository. Before each case that needs an account, the test creates a new one at run time (a unique `...@example.com` email and a password generated at run time, fake data only) with the "Valid account data" of `registration.md`, and deletes it afterwards. `<TEST_EMAIL>` and `<TEST_PASSWORD>` stand for these run-time values.
 - Checkout needs a logged-in user. Each case starts with the user logged in and `Blue Top` (Rs. 500) in the cart unless the case says otherwise. The checkout for a logged-out user is in `cart.md` (TC-CART-011 to TC-CART-013).
 - The order amount is read at run time from the Total Amount line, so the tests compare relationships and do not use fixed amounts.
 - The advertising popup can appear on any page change. Closing it is the job of the test framework and is not written as a step in each case.
