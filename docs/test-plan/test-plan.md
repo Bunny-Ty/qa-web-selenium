@@ -6,7 +6,7 @@
 | Story | PROJECT-23 |
 | Application under test | https://automationexercise.com |
 | Status | Draft |
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-02 |
 
 ## 1. Introduction
 
@@ -117,7 +117,7 @@ When a defect candidate (`FND-nn`) is confirmed, it gets a bug report with a `BU
 | IDE | IntelliJ IDEA (code), VS Code (documents) |
 | Build and test | Maven, TestNG |
 | Reporting | Allure |
-| CI | GitHub Actions (planned) |
+| CI | GitHub Actions (mvn clean test -Dheadless=true on Ubuntu) |
 
 ## 7. Test Data
 
