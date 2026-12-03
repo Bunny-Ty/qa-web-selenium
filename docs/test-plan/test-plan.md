@@ -6,7 +6,7 @@
 | Story | PROJECT-23 |
 | Application under test | https://automationexercise.com |
 | Status | Draft |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-03 |
 
 ## 1. Introduction
 
@@ -78,6 +78,7 @@ A guided exploratory session covered the whole site, with the main flows (produc
 - Tests read data at run time (product names, prices, quantities) and check relationships (for example line total equals price times quantity) rather than hard-coded values. Fixed data that cannot be avoided is kept in a separate file with the date it was observed.
 - Browser-native validation bubbles are not compared by text, because their language depends on the browser.
 - Waits are conditional, never fixed sleeps. Timed messages (about 5 seconds) are checked as soon as they appear.
+- A failed test is retried once (RetryOnce, registered through the TestNG service loader). The first failure is printed as a RETRY line in the log, and a test that fails twice is reported as failed. This absorbs the slowness and the "heavy load" pages of the public site; it does not replace fixing real defects. Page loads are limited to 60 seconds.
 - The browser alert on the contact form (`Press OK to proceed!`) is handled with alert handling.
 - Search is triggered with the search button, not with the Enter key (see FND-07).
 - The Google full-screen advertising popup can block a click and leaves `#google_vignette` in the URL. After every click that navigates, the framework waits for the target URL or for the popup, closes the popup with its `Close` button (found in the visible, wide iframe) and then waits for the target URL. The popup does not always appear: in the runs so far (2026-11-26 and 2026-11-27) it appeared on the first navigation of a new browser session and not on the later ones, which is an observation and not a rule.
