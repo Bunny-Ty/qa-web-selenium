@@ -31,7 +31,15 @@ public class CatalogPage extends BasePage {
 
     public CatalogPage openPath(String path) {
         for (int attempt = 1; attempt <= 3; attempt++) {
-            driver.get(Config.baseUrl() + path);
+            try {
+                driver.get(Config.baseUrl() + path);
+            } catch (TimeoutException e) {
+                if (attempt == 3) {
+                    throw new IllegalStateException("Page did not finish loading. Path=" + path
+                            + ", attempt=" + attempt + ", siteBusy=" + siteBusy(), e);
+                }
+                continue;
+            }
             AdPopup.dismissIfPresent(driver);
             try {
                 wait.until(ExpectedConditions.presenceOfElementLocated(CARD_LINKS));
@@ -132,7 +140,11 @@ public class CatalogPage extends BasePage {
 
     private CatalogPage awaitNewPage(WebElement oldElement) {
         wait.until(ExpectedConditions.stalenessOf(oldElement));
-        wait.until(ExpectedConditions.presenceOfElementLocated(CARD_LINKS));
+        try {
+            wait.until(ExpectedConditions.presenceOfElementLocated(CARD_LINKS));
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Product list did not appear after navigation. " + pageState(), e);
+        }
         return this;
     }
 

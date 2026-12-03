@@ -84,6 +84,17 @@ public abstract class BasePage {
         }
     }
 
+    protected String pageState() {
+        try {
+            String body = driver.findElement(By.tagName("body")).getText().replaceAll("\\s+", " ").trim();
+            return "URL=" + driver.getCurrentUrl() + ", title=" + driver.getTitle()
+                    + ", visibleIframes=" + visibleIframes() + ", siteBusy=" + siteBusy()
+                    + ", body=" + body.substring(0, Math.min(150, body.length()));
+        } catch (RuntimeException e) {
+            return "page state unavailable: " + e.getClass().getSimpleName();
+        }
+    }
+
     protected WebElement awaitVisible(By locator) {
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
