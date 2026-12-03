@@ -123,8 +123,9 @@ public class CatalogPage extends BasePage {
         WebElement card = card(id);
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", card);
-        new Actions(driver).moveToElement(card).perform();
-        card.findElement(By.cssSelector(".overlay-content a.add-to-cart")).click();
+        new org.openqa.selenium.interactions.Actions(driver).moveToElement(card).perform();
+        clickCentered(() -> card(id).findElement(By.cssSelector(".overlay-content a.add-to-cart")),
+                "add-to-cart of product " + id);
         AdPopup.dismissIfPresent(driver);
         return this;
     }

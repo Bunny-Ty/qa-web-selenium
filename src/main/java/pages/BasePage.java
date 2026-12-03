@@ -85,22 +85,34 @@ public abstract class BasePage {
     }
 
     public String awaitAddedPopup() {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
+        } catch (TimeoutException e) {
+            List<WebElement> modal = driver.findElements(By.id("cartModal"));
+            throw new IllegalStateException("Added popup did not appear. URL=" + driver.getCurrentUrl()
+                    + ", modalPresent=" + !modal.isEmpty()
+                    + ", modalDisplayed=" + (!modal.isEmpty() && modal.get(0).isDisplayed())
+                    + ", visibleIframes=" + visibleIframes() + ", siteBusy=" + siteBusy(), e);
+        }
         return driver.findElement(By.id("cartModal")).getText().replaceAll("\\s+", " ").trim();
     }
 
     protected void clickCentered(By locator) {
+        clickCentered(() -> driver.findElement(locator), String.valueOf(locator));
+    }
+
+    protected void clickCentered(java.util.function.Supplier<WebElement> finder, String description) {
         for (int attempt = 1; ; attempt++) {
-            WebElement element = driver.findElement(locator);
+            WebElement element = finder.get();
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", element);
-                awaitNotCovered(element);
+            awaitNotCovered(element);
             try {
                 element.click();
                 return;
             } catch (ElementClickInterceptedException e) {
                 if (attempt == 3) {
-                    throw new IllegalStateException("Click intercepted. Locator=" + locator
+                    throw new IllegalStateException("Click intercepted. Locator=" + description
                             + ", attempt=" + attempt + ", blocker=" + describeBlocker(element), e);
                 }
                 AdPopup.dismissIfPresent(driver);
