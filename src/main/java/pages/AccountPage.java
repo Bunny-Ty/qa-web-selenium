@@ -2,7 +2,6 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class AccountPage extends BasePage {
 
@@ -36,6 +35,6 @@ public class AccountPage extends BasePage {
     }
 
     private String headingText(By locator) {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator)).getText().trim();
+        return awaitVisible(locator).getText().trim();
     }
 }

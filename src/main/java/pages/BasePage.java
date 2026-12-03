@@ -84,6 +84,17 @@ public abstract class BasePage {
         }
     }
 
+    protected WebElement awaitVisible(By locator) {
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Element did not become visible. Locator=" + locator
+                    + ", URL=" + driver.getCurrentUrl()
+                    + ", title=" + driver.getTitle()
+                    + ", visibleIframes=" + visibleIframes() + ", siteBusy=" + siteBusy(), e);
+        }
+    }
+
     public String awaitAddedPopup() {
         try {
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#cartModal .modal-title")));
