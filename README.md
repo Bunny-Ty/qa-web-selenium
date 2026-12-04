@@ -9,8 +9,8 @@ End-to-end UI test automation for the demo shop [Automation Exercise](https://au
 ## Application Under Test
 
 - App: [Automation Exercise](https://automationexercise.com), a public demo e-commerce site made for practicing test automation. It is shared and not under my control, so its data and speed can change at any time.
-- Automated so far: smoke check, registration, login, product catalog (list, categories, brands), product details and reviews, and the shopping cart.
-- Test cases written but not automated yet: checkout, search, contact us, newsletter subscription and navigation.
+- Automated so far: smoke check, registration, login, product catalog (list, categories, brands), product details and reviews, the shopping cart and product search.
+- Test cases written but not automated yet: checkout, contact us, newsletter subscription and navigation.
 
 ## Tech Stack
 
@@ -50,7 +50,7 @@ The `CI` workflow runs on pushes to `main`, on pull requests and on demand. The 
 
 ## Results
 
-- 74 automated tests: Smoke 1, Registration 19, Login 8, Catalog 20, Product details 8, Cart 18.
+- 83 automated tests: Smoke 1, Registration 19, Login 8, Catalog 20, Product details 8, Cart 18, Search 9.
 - 110 documented test cases: 77 marked Auto = Yes, 25 manual, 8 defect candidates that stay manual until the behavior is confirmed. A data-driven case can become several tests.
 - A full run takes about 6 to 11 minutes in CI, depending on the speed of the site.
 - Allure report: https://bunny-ty.github.io/qa-web-selenium/ (updated after every run on `main`).
