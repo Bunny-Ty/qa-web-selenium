@@ -89,11 +89,6 @@ public class ProductDetailsPage extends BasePage {
         return driver.findElement(By.cssSelector("#cartModal .modal-title")).isDisplayed();
     }
 
-    public void continueShopping() {
-        clickCentered(By.xpath("//*[@id='cartModal']//*[normalize-space(text())='Continue Shopping']"));
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("cartModal")));
-    }
-
     public CartPage viewCartFromPopup() {
         clickAndWaitForUrl(By.cssSelector("#cartModal a[href='/view_cart']"), "/view_cart");
         return new CartPage(driver).waitUntilLoaded();

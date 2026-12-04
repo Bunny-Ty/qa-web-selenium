@@ -119,6 +119,12 @@ public abstract class BasePage {
         return driver.findElement(By.id("cartModal")).getText().replaceAll("\\s+", " ").trim();
     }
 
+
+    public void continueShopping() {
+        clickCentered(By.xpath("//*[@id='cartModal']//*[normalize-space(text())='Continue Shopping']"));
+        wait.until(org.openqa.selenium.support.ui.ExpectedConditions.invisibilityOfElementLocated(By.id("cartModal")));
+    }
+
     protected void clickCentered(By locator) {
         clickCentered(() -> driver.findElement(locator), String.valueOf(locator));
     }
