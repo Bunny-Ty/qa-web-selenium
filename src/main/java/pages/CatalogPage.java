@@ -21,6 +21,11 @@ public class CatalogPage extends BasePage {
             + "[contains(translate(normalize-space(.),'LOADMORE','loadmore'),'load more')]");
     private static final By PAGE_NUMBERS = By.cssSelector(".pagination");
 
+    private static final By SEARCH_FIELD = By.id("search_product");
+    private static final By SEARCH_BUTTON = By.id("submit_search");
+    private static final By SECTION_TITLE = By.cssSelector("h2.title.text-center");
+    private static final By PRODUCT_NAMES = By.cssSelector(".productinfo p");
+
     public CatalogPage(WebDriver driver) {
         super(driver);
     }
@@ -136,6 +141,48 @@ public class CatalogPage extends BasePage {
                 "add-to-cart of product " + id);
         AdPopup.dismissIfPresent(driver);
         return this;
+    }
+
+
+    public CatalogPage search(String keyword) {
+        WebElement field = awaitVisible(SEARCH_FIELD);
+        field.clear();
+        field.sendKeys(keyword);
+        WebElement oldTitle = driver.findElement(SECTION_TITLE);
+        clickCentered(SEARCH_BUTTON);
+        wait.until(ExpectedConditions.stalenessOf(oldTitle));
+        AdPopup.dismissIfPresent(driver);
+        try {
+            wait.until(ExpectedConditions.presenceOfElementLocated(SECTION_TITLE));
+        } catch (TimeoutException e) {
+            throw new IllegalStateException("Search results page did not appear. " + pageState(), e);
+        }
+        return this;
+    }
+
+    public String sectionTitle() {
+        return awaitVisible(SECTION_TITLE).getText().trim();
+    }
+
+    public String searchFieldValue() {
+        return driver.findElement(SEARCH_FIELD).getDomProperty("value");
+    }
+
+    public java.util.List<String> productNames() {
+        return driver.findElements(PRODUCT_NAMES).stream()
+                .map(e -> e.getText().replaceAll("\\s+", " ").trim())
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public int firstCardId() {
+        return number(driver.findElement(CARD_LINKS).getDomAttribute("href"));
+    }
+
+
+    public java.util.List<Integer> productIds() {
+        return driver.findElements(CARD_LINKS).stream()
+                .map(e -> number(e.getDomAttribute("href")))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     private CatalogPage awaitNewPage(WebElement oldElement) {
