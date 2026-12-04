@@ -133,13 +133,28 @@ public class CatalogPage extends BasePage {
     }
 
     public CatalogPage addToCartFromCard(int id) {
-        WebElement card = card(id);
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", card);
-        new org.openqa.selenium.interactions.Actions(driver).moveToElement(card).perform();
-        clickCentered(() -> card(id).findElement(By.cssSelector(".overlay-content a.add-to-cart")),
-                "add-to-cart of product " + id);
-        AdPopup.dismissIfPresent(driver);
+        By popupTitle = By.cssSelector("#cartModal .modal-title");
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            if (attempt > 1 && !driver.findElements(popupTitle).isEmpty()
+                    && driver.findElement(popupTitle).isDisplayed()) {
+                return this;
+            }
+            WebElement card = card(id);
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", card);
+            new org.openqa.selenium.interactions.Actions(driver).moveToElement(card).perform();
+            clickCentered(() -> card(id).findElement(By.cssSelector(".overlay-content a.add-to-cart")),
+                    "add-to-cart of product " + id);
+            AdPopup.dismissIfPresent(driver);
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
+                        .until(ExpectedConditions.visibilityOfElementLocated(popupTitle));
+                return this;
+            } catch (TimeoutException e) {
+                System.out.println("RECLICK add-to-cart of product " + id
+                        + ": popup did not appear, attempt " + attempt);
+            }
+        }
         return this;
     }
 
