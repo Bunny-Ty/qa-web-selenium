@@ -80,6 +80,20 @@ public class SearchTest extends BaseTest {
         assertEveryNameContains(page.productNames(), phrase);
     }
 
+    @Test(description = "TC-SEARCH-008: Add to cart and View Product work on the search results")
+    public void addToCartAndViewProductWorkOnSearchResults() {
+        CatalogPage page = new CatalogPage(driver).open().search("top");
+        int id = page.firstCardId();
+        page.addToCartFromCard(id);
+        String popup = page.awaitAddedPopup();
+        Assert.assertTrue(popup.contains("Added!") && popup.contains("Your product has been added to cart."),
+                "Popup: " + popup);
+        page.continueShopping();
+        pages.ProductDetailsPage details = page.viewProduct(id);
+        Assert.assertTrue(details.cleanUrl().contains("/product_details/" + id),
+                "Unexpected URL: " + details.cleanUrl());
+    }
+
     @Test(description = "TC-SEARCH-011: Search with a very long text does not break the page")
     public void searchWithVeryLongTextDoesNotBreakPage() {
         String longText = "a".repeat(100);

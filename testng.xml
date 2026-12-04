@@ -39,4 +39,12 @@
         </classes>
     </test>
 
+
+    <test name="Search">
+        <classes>
+            <class name="tests.SearchTest"/>
+            <class name="tests.SearchAccountTest"/>
+        </classes>
+    </test>
+
 </suite>
