@@ -6,7 +6,7 @@
 | Story | PROJECT-23 |
 | Application under test | https://automationexercise.com |
 | Status | Draft |
-| Last updated | 2026-12-03 |
+| Last updated | 2026-12-04 |
 
 ## 1. Introduction
 
@@ -184,6 +184,7 @@ Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexer
 | OBS-04 | FT-04 | The Quantity field accepts `e` but not `abc`; Add to cart with `e` adds nothing to the cart. |
 | OBS-05 | FT-04 | A submitted review shows `Thank you for your review.` for about 2 seconds, the form is cleared, and the review is not displayed on the page. |
 | OBS-06 | FT-05 | The cart has no total row and the quantity cannot be edited in the cart. |
+| OBS-07 | FT-03 | A search for `top` also shows products that have `top` only in their category (for example `Little Girls Mr. Panda Shirt` and `Colour Blocked Shirt`, both in `Kids > Tops & Shirts`), so the search seems to use the category as well as the name. Seen on 2026-12-04. No requirement is available to confirm it (see TC-SEARCH-001 and TC-SEARCH-007). |
 | OBS-07 | FT-06 | No limit on password length (1 and 100 characters both accepted). |
 | OBS-08 | FT-07 | Wrong password and unknown email show the same message. A logged-in user opening `/login` is sent to the home page. Login with an uppercase email is rejected. |
 | OBS-09 | FT-08 | The downloaded invoice is a `.txt` file with only the name and total amount; the number at the end of `/payment_done/{n}` matches the total. |
