@@ -143,8 +143,14 @@ public class CatalogPage extends BasePage {
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", card);
             new org.openqa.selenium.interactions.Actions(driver).moveToElement(card).perform();
-            clickCentered(() -> card(id).findElement(By.cssSelector(".overlay-content a.add-to-cart")),
-                    "add-to-cart of product " + id);
+            try {
+                clickCentered(() -> card(id).findElement(By.cssSelector(".overlay-content a.add-to-cart")),
+                        "add-to-cart of product " + id);
+            } catch (org.openqa.selenium.ElementNotInteractableException e) {
+                System.out.println("RECLICK add-to-cart of product " + id
+                        + ": overlay not interactable, attempt " + attempt);
+                continue;
+            }
             AdPopup.dismissIfPresent(driver);
             try {
                 new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
