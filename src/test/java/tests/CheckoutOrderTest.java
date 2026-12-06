@@ -60,7 +60,7 @@ public class CheckoutOrderTest extends AccountBaseTest {
             new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> Files.exists(invoice));
         } catch (org.openqa.selenium.TimeoutException e) {
             try (var files = Files.list(downloadDir)) {
-                System.out.println("TMP download timeout, dir has: "
+                System.out.println("DOWNLOAD timeout, dir has: "
                         + files.map(f -> f.getFileName().toString()).toList() + ", url=" + payment.currentUrl());
             }
             throw e;
