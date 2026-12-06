@@ -105,6 +105,10 @@ public class CartPage extends BasePage {
                 By.cssSelector("#checkoutModal .modal-title")));
     }
 
+    public boolean hasProceedToCheckoutButton() {
+        return !driver.findElements(By.cssSelector("a.check_out")).isEmpty();
+    }
+
     public boolean isCheckoutPopupShown() {
         return !driver.findElements(By.id("checkoutModal")).isEmpty()
                 && driver.findElement(By.id("checkoutModal")).isDisplayed();
