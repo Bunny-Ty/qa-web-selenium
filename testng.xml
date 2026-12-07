@@ -55,4 +55,16 @@
         </classes>
     </test>
 
+    <test name="Subscription">
+        <classes>
+            <class name="tests.SubscriptionTest"/>
+        </classes>
+    </test>
+
+    <test name="ContactUs">
+        <classes>
+            <class name="tests.ContactUsTest"/>
+        </classes>
+    </test>
+
 </suite>
