@@ -207,4 +207,29 @@ public abstract class BasePage {
         return URLDecoder.decode(driver.getCurrentUrl().replace("#google_vignette", ""),
                 StandardCharsets.UTF_8);
     }
+
+
+    public void clickHeaderItem(String href) {
+        By item = By.cssSelector("ul.navbar-nav a[href='" + href + "']");
+        if (href.equals("/")) {
+            clickAndWaitForHome(item);
+        } else {
+            clickAndWaitForUrl(item, href);
+        }
+    }
+
+    public List<String> headerHrefs() {
+        return driver.findElements(By.cssSelector("ul.navbar-nav a")).stream()
+                .map(a -> a.getDomAttribute("href")).toList();
+    }
+
+    public String headerColor(String href) {
+        WebElement item = driver.findElement(By.cssSelector("ul.navbar-nav a[href='" + href + "']"));
+        return String.valueOf(((JavascriptExecutor) driver).executeScript(
+                "return getComputedStyle(arguments[0]).color;", item));
+    }
+
+    public void clickLogo() {
+        clickAndWaitForHome(By.cssSelector(".logo a"));
+    }
 }
