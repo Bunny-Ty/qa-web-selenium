@@ -6,7 +6,7 @@
 | Story | PROJECT-23 |
 | Application under test | https://automationexercise.com |
 | Status | Draft |
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-09 |
 
 ## 1. Introduction
 
@@ -91,9 +91,9 @@ Findings are classified as follows:
 | --- | --- | --- |
 | Defect candidate | Behavior that appears inconsistent with reasonable expectations, not yet confirmed | Not automated as a pass or fail check; keep in the findings list; confirm before reporting |
 | Observation | Unusual or notable behavior that may be intended | Record only |
-| Confirmed bug | Reproduced reliably and clearly wrong | Create a bug report (`BUG-<area>-<nnn>`) |
+| Confirmed bug | Reproduced in a fresh session; the actual result differs from a stated expected result | Create a bug report (`BUG-<area>-<nnn>`) |
 
-A defect candidate becomes a confirmed bug only after it is reproduced at least twice in a fresh session with the advertising popup closed, preferably also by an automated check. Because this is a public site that can change at any time, the date of each observation is always recorded.
+A defect candidate becomes a confirmed bug when it is reproduced in a fresh session with the advertising popup closed and the actual result differs from a stated expected result. If practical, it is reproduced more than once, preferably also by an automated check. Because this is a public site that can change at any time, the date of each observation is always recorded.
 
 ### 5.5 ID conventions
 
@@ -160,19 +160,19 @@ When a defect candidate (`FND-nn`) is confirmed, it gets a bug report with a `BU
 
 ## 10. Initial Findings
 
-Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexercise.com. All items below are observations at that time. **No item is a confirmed bug yet.** Section 10.1 lists the possible bugs (defect candidates); once an item is confirmed it gets a bug report (see Section 5.4).
+Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexercise.com. All items below are observations at that time. **On 2026-12-09, FND-01, FND-02 and FND-03 were confirmed (BUG-CART-001, BUG-CHECKOUT-001, BUG-PAYMENT-001); FND-04 to FND-07 are not confirmed.** Section 10.1 lists the possible bugs (defect candidates); once an item is confirmed it gets a bug report (see Section 5.4).
 
 ### 10.1 Defect candidates (possible bugs, to be confirmed)
 
 | ID | Feature | Observed behavior |
 | --- | --- | --- |
-| FND-01 | FT-04, FT-05 | Add to cart accepts Quantity `0` and `-1`. The popup reports success. The cart shows quantity `0` or `-1` and a total of `0` or a negative amount. |
-| FND-02 | FT-08 | With an empty cart, `/checkout` can be opened by URL and an order can be placed with a total of Rs. 0 (`/payment_done/0`). |
-| FND-03 | FT-08 | Payment accepts invalid card numbers (letters, too short, too long) and completes the order. |
-| FND-04 | FT-06 | Signup accepts letters in Zipcode and Mobile Number. |
-| FND-05 | FT-06 | Signup accepts a date of birth that does not exist (31 February). |
-| FND-06 | FT-03 | Special characters in search (`#`, `&`, `%`, `+`, `@#$`) are not encoded in the URL, the search box loses characters, and results do not match (for example searching `H&M` returns results for `H` and not the 5 products of the brand). Probably one common cause, not yet confirmed. |
-| FND-07 | FT-03 | Pressing Enter in the search box does not search; only the search button works. |
+| FND-01 | FT-04, FT-05 | Add to cart accepts Quantity `0` and `-1`. The popup reports success. The cart shows quantity `0` or `-1` and a total of `0` or a negative amount. Confirmed on 2026-12-09 as [BUG-CART-001](../bug-reports/BUG-CART-001.md). Related: [BUG-CHECKOUT-002](../bug-reports/BUG-CHECKOUT-002.md), [BUG-CHECKOUT-003](../bug-reports/BUG-CHECKOUT-003.md). |
+| FND-02 | FT-08 | With an empty cart, `/checkout` can be opened by URL and an order can be placed with a total of Rs. 0 (`/payment_done/0`). Confirmed on 2026-12-09 as [BUG-CHECKOUT-001](../bug-reports/BUG-CHECKOUT-001.md). |
+| FND-03 | FT-08 | Payment accepts invalid card numbers (letters, too short, too long) and completes the order. Confirmed on 2026-12-09 as [BUG-PAYMENT-001](../bug-reports/BUG-PAYMENT-001.md). |
+| FND-04 | FT-06 | Signup accepts letters in Zipcode and Mobile Number. Not reproduced in A2, no bug report yet. |
+| FND-05 | FT-06 | Signup accepts a date of birth that does not exist (31 February). Not reproduced in A2, no bug report yet. |
+| FND-06 | FT-03 | Special characters in search (`#`, `&`, `%`, `+`, `@#$`) are not encoded in the URL, the search box loses characters, and results do not match (for example searching `H&M` returns results for `H` and not the 5 products of the brand). Probably one common cause, not yet confirmed. Not reproduced in A2, no bug report yet. |
+| FND-07 | FT-03 | Pressing Enter in the search box does not search; only the search button works. Not reproduced in A2, no bug report yet. |
 
 ### 10.2 Observations
 
@@ -185,7 +185,6 @@ Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexer
 | OBS-05 | FT-04 | A submitted review shows `Thank you for your review.` for about 2 seconds, the form is cleared, and the review is not displayed on the page. |
 | OBS-06 | FT-05 | The cart has no total row and the quantity cannot be edited in the cart. |
 | OBS-07 | FT-03 | A search for `top` also shows products that have `top` only in their category (for example `Little Girls Mr. Panda Shirt` and `Colour Blocked Shirt`, both in `Kids > Tops & Shirts`), so the search seems to use the category as well as the name. Seen on 2026-12-04. No requirement is available to confirm it (see TC-SEARCH-001 and TC-SEARCH-007). |
-| OBS-07 | FT-06 | No limit on password length (1 and 100 characters both accepted). |
 | OBS-08 | FT-07 | Wrong password and unknown email show the same message. A logged-in user opening `/login` is sent to the home page. Login with an uppercase email is rejected. |
 | OBS-09 | FT-08 | The downloaded invoice is a `.txt` file with only the name and total amount; the number at the end of `/payment_done/{n}` matches the total. |
 | OBS-10 | FT-09 | Only the Email field is required in the contact form; a file up to 20 MB was accepted (larger files were not tried). |
@@ -193,6 +192,8 @@ Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexer
 | OBS-12 | FT-11 | An unknown URL redirects to the home page; there is no 404 page. |
 | OBS-13 | FT-05 | The cart page `/view_cart` has the browser tab title `Automation Exercise - Checkout` (seen 2026-11-27). |
 | OBS-14 | FT-06 | The **Account Deleted!** page `/delete_account` has the browser tab title `Automation Exercise - Account Created` (seen twice on 2026-11-28). |
+| OBS-15 | FT-06 | No limit on password length (1 and 100 characters both accepted). |
+| OBS-16 | FT-08 | Opening `/payment_done/-500` shows the Django debug 404 page (`DEBUG = True`) with a list of the site URL patterns, while other unknown URLs redirect to the home page (OBS-12). Seen on 2026-12-09 (see BUG-CHECKOUT-003). Security testing is out of scope (Section 3.2). |
 
 ### 10.3 Items to verify again
 
@@ -201,6 +202,8 @@ Source: exploratory session, 2026-11-22 to 2026-11-25, on https://automationexer
 - The source of the `Rs. 1000` text (OBS-03).
 - File size limit above 20 MB in the contact form.
 - Behavior with a leading space in search (OBS-01), which was not consistent between two sessions.
+- Whether the site stores an order for Rs. -500 (BUG-CHECKOUT-003). It cannot be checked from the user interface because the site has no order history page.
+- FND-04 to FND-07 are not confirmed yet and have no bug report.
 
 ### 10.4 Notes on automation risk
 
