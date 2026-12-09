@@ -144,6 +144,7 @@ public abstract class BasePage {
                             + ", attempt=" + attempt + ", blocker=" + describeBlocker(element), e);
                 }
                 AdPopup.dismissIfPresent(driver);
+                hideCoveringAd(element);
             }
         }
     }
@@ -157,8 +158,32 @@ public abstract class BasePage {
                                     + "var e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);"
                                     + "return !!e && (e===t || t.contains(e));", element)));
         } catch (TimeoutException e) {
-            // Still covered after 5 s: click anyway so the existing diagnostics report the blocker.
+            // Still covered after 5 s: hide the covering ad if that is what it is, then click anyway
+            // so the existing diagnostics report any other blocker.
+            hideCoveringAd(element);
         }
+    }
+
+    private boolean hideCoveringAd(WebElement element) {
+        try {
+            Object hidden = ((JavascriptExecutor) driver).executeScript(
+                    "var t=arguments[0],b=t.getBoundingClientRect();"
+                            + "var e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);"
+                            + "if(!e||e===t||t.contains(e)||e.tagName!=='IFRAME')return null;"
+                            + "var ad=e.id.indexOf('aswift')===0||e.id.indexOf('google_ads')===0"
+                            + "||e.title==='Advertisement';"
+                            + "if(!ad)return null;"
+                            + "var box=(e.parentElement&&/_host$/.test(e.parentElement.id))?e.parentElement:e;"
+                            + "box.style.setProperty('display','none','important');"
+                            + "return box.tagName+'#'+box.id;", element);
+            if (hidden != null) {
+                System.out.println("ADHIDE hid the ad that covered the click target: " + hidden);
+                return true;
+            }
+        } catch (RuntimeException e) {
+            // the element or the page changed while we looked; the click attempt reports the real state
+        }
+        return false;
     }
 
     private String describeBlocker(WebElement element) {
