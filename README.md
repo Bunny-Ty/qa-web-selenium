@@ -53,7 +53,7 @@ The `CI` workflow runs on pushes to `main`, on pull requests and on demand. The 
 - 110 documented test cases: 77 marked Auto = Yes, 25 manual, 8 defect candidates that stay manual until the behavior is confirmed. A data-driven case can become several tests.
 - A full run takes about 6 to 11 minutes in CI, depending on the speed of the site.
 - Allure report: https://bunny-ty.github.io/qa-web-selenium/ (updated after every run on `main`).
-- Seven defect candidates found while exploring the site are listed in the test plan (section 10). None is confirmed as a bug yet.
+- Seven defect candidates found while exploring the site are listed in the test plan (section 10). Three of them (FND-01 to FND-03) are confirmed as five bug reports in `docs/bug-reports/`; the other four are not confirmed yet.
 
 ## How the Tests Deal with a Shared Public Site
 
