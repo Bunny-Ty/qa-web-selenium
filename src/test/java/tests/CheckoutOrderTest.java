@@ -42,7 +42,7 @@ public class CheckoutOrderTest extends AccountBaseTest {
 
     @AfterMethod(alwaysRun = true)
     public void deleteDownloads() throws IOException {
-        if (downloadDir != null) {
+        if (downloadDir != null && Files.exists(downloadDir)) {
             try (var files = Files.list(downloadDir)) {
                 for (Path file : (Iterable<Path>) files::iterator) {
                     Files.deleteIfExists(file);
@@ -50,6 +50,7 @@ public class CheckoutOrderTest extends AccountBaseTest {
             }
             Files.deleteIfExists(downloadDir);
         }
+        downloadDir = null;
     }
 
     @Test(description = "TC-CHECKOUT-007")
